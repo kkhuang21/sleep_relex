@@ -72,7 +72,7 @@ object PermissionHelper {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             openAppDetails(context)
         }
     }
@@ -114,7 +114,7 @@ object PermissionHelper {
                 }
                 context.startActivity(intent)
                 return
-            } catch (_: Exception) {
+            } catch (e: Exception) {
             }
         }
         openAppDetails(context)
@@ -127,14 +127,14 @@ object PermissionHelper {
         }
         try {
             context.startActivity(intent)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
         }
     }
 
     private fun startSafely(context: Context, intent: Intent) {
         try {
             context.startActivity(intent)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             openAppDetails(context)
         }
     }

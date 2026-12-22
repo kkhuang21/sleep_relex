@@ -150,21 +150,22 @@ class SleepAudioService : Service(), TextToSpeech.OnInitListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
+        val safeIntent = intent ?: return START_STICKY
+        when (safeIntent.action) {
             ACTION_UPDATE_MIX -> {
-                volRain = intent.getFloatExtra("rain", volRain).coerceIn(0f, 1f)
-                volFire = intent.getFloatExtra("fire", volFire).coerceIn(0f, 1f)
-                volWind = intent.getFloatExtra("wind", volWind).coerceIn(0f, 1f)
-                volTrain = intent.getFloatExtra("train", volTrain).coerceIn(0f, 1f)
-                volDrone = intent.getFloatExtra("drone", volDrone).coerceIn(0f, 1f)
+                volRain = safeIntent.getFloatExtra("rain", volRain).coerceIn(0f, 1f)
+                volFire = safeIntent.getFloatExtra("fire", volFire).coerceIn(0f, 1f)
+                volWind = safeIntent.getFloatExtra("wind", volWind).coerceIn(0f, 1f)
+                volTrain = safeIntent.getFloatExtra("train", volTrain).coerceIn(0f, 1f)
+                volDrone = safeIntent.getFloatExtra("drone", volDrone).coerceIn(0f, 1f)
             }
             ACTION_START_PLAY -> {
-                volRain = intent.getFloatExtra("rain", volRain).coerceIn(0f, 1f)
-                volFire = intent.getFloatExtra("fire", volFire).coerceIn(0f, 1f)
-                volWind = intent.getFloatExtra("wind", volWind).coerceIn(0f, 1f)
-                volTrain = intent.getFloatExtra("train", volTrain).coerceIn(0f, 1f)
-                volDrone = intent.getFloatExtra("drone", volDrone).coerceIn(0f, 1f)
-                val minutes = intent.getIntExtra("timer_minutes", 30)
+                volRain = safeIntent.getFloatExtra("rain", volRain).coerceIn(0f, 1f)
+                volFire = safeIntent.getFloatExtra("fire", volFire).coerceIn(0f, 1f)
+                volWind = safeIntent.getFloatExtra("wind", volWind).coerceIn(0f, 1f)
+                volTrain = safeIntent.getFloatExtra("train", volTrain).coerceIn(0f, 1f)
+                volDrone = safeIntent.getFloatExtra("drone", volDrone).coerceIn(0f, 1f)
+                val minutes = safeIntent.getIntExtra("timer_minutes", 30)
                 startNoiseEngine()
                 if (remainingSeconds <= 0) {
                     setTimerSeconds(minutes * 60)
@@ -182,14 +183,14 @@ class SleepAudioService : Service(), TextToSpeech.OnInitListener {
                 promoteToForeground()
             }
             ACTION_SET_TIMER -> {
-                val seconds = intent.getIntExtra("seconds", 1800)
+                val seconds = safeIntent.getIntExtra("seconds", 1800)
                 setTimerSeconds(seconds)
                 if (isNoisePlaying || isVoicePlaying) {
                     updateForegroundNotification()
                 }
             }
             ACTION_START_VOICE -> {
-                val mode = intent.getStringExtra("mode") ?: "shuffle"
+                val mode = safeIntent.getStringExtra("mode") ?: "shuffle"
                 promoteToForeground()
                 if (remainingSeconds <= 0) {
                     setTimerSeconds(30 * 60)
@@ -416,13 +417,13 @@ class SleepAudioService : Service(), TextToSpeech.OnInitListener {
                     }
                     track.write(pcm, 0, bufferSamples)
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
             } finally {
                 try {
                     track.pause()
                     track.flush()
                     track.release()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
                 }
                 isNoisePlaying = false
             }
@@ -516,7 +517,7 @@ class SleepAudioService : Service(), TextToSpeech.OnInitListener {
             if (wakeLock?.isHeld == true) {
                 wakeLock?.release()
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
         }
     }
 

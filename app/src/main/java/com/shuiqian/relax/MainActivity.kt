@@ -211,7 +211,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             }
             vibrator.vibrate(VibrationEffect.createOneShot(durationMs, 65))
-        } catch (_: Exception) {
+        } catch (e: Exception) {
         }
     }
 
@@ -388,7 +388,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         putExtra(RecognizerIntent.EXTRA_PROMPT, "说出你脑子里的待办或烦心事…")
                     }
                     speechLauncher.launch(intent)
-                } catch (_: Exception) {
+                } catch (e: Exception) {
                     Toast.makeText(this@MainActivity, "当前手机未安装系统语音输入服务，请直接打字寄存", Toast.LENGTH_SHORT).show()
                 }
             }
