@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>睡前轻松时刻</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #120E0B;
+    --card-2: #1A1410;
+    --border: #2B2118;
+    --amber: #DF954B;
+    --amber-soft: #B8793A;
+    --amber-dim: rgba(223, 149, 75, 0.14);
+    --text: #EDE0D2;
+    --muted: #9A8775;
+    --ok: #7FA87C;
+    --warn: #D48554;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans", "MiSans", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .app-wrap { max-width: 500px; margin: 0 auto; padding: 14px 16px 94px; }
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px 14px; }
+  .brand-title { font-size: 20px; font-weight: 600; color: var(--amber); letter-spacing: 0.5px; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pill-btn {
+    background: var(--card-2); color: var(--amber); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  }
+  .pill-btn:active { opacity: 0.7; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 600; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .muted { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+
+  /* Stage Banner */
+  .stage-banner {
+    background: linear-gradient(145deg, #1B130C 0%, #0D0906 100%);
+    border: 1px solid #3A2A1C;
+    border-radius: 20px; padding: 18px; margin-bottom: 14px;
+  }
+  .stage-tag {
+    display: inline-block; font-size: 11px; color: var(--amber);
+    background: var(--amber-dim); padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .stage-main { font-size: 21px; font-weight: 600; margin: 2px 0 6px; color: #F5E6D3; }
+  .timeline-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .tl-node {
+    background: #140F0B; border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 8px; text-align: center; font-size: 11.5px; color: var(--muted);
+  }
+  .tl-node.active { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+  .tl-time { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .tl-node.active .tl-time { color: var(--amber); }
+
+  /* Controls */
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    border-radius: 12px; padding: 11px 14px; font-size: 13.5px; font-weight: 500; flex: 1; text-align: center;
+  }
+  .btn.primary { background: var(--amber); color: #160D05; border-color: var(--amber); font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--amber); border-color: #3D2D1E; }
+  .btn.small { padding: 8px 11px; font-size: 12px; flex: initial; }
+  .btn:active { transform: scale(0.98); opacity: 0.85; }
+
+  .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+  .time-box {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+  }
+  .time-box label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .time-box input[type="time"] {
+    width: 100%; background: transparent; border: none; color: var(--amber);
+    font-size: 20px; font-weight: 600; outline: none;
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 12px; border-radius: 12px; background: var(--card-2);
+    margin-bottom: 8px; border: 1px solid transparent;
+  }
+  .check-item.done { opacity: 0.55; border-color: #242B22; }
+  .check-left { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .check-box {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--amber-soft);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: #160D05;
+  }
+  .check-item.done .check-box { background: var(--ok); border-color: var(--ok); }
+
+  /* Breath Orb */
+  .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 14px 0 6px; }
+  .orb-outer {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(223,149,75,0.28) 0%, rgba(223,149,75,0.03) 72%);
+    display: flex; align-items: center; justify-content: center; margin: 8px 0 14px;
+  }
+  .orb-inner {
+    width: 78px; height: 78px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #F2B97A, #B36A2B);
+    box-shadow: 0 0 36px rgba(223,149,75,0.35);
+    transition: transform 1s ease-in-out;
+    display: flex; align-items: center; justify-content: center;
+    color: #1A0F05; font-weight: 700; font-size: 15px;
+  }
+
+  /* Sliders */
+  .mix-row { margin-bottom: 13px; }
+  .mix-head { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--amber); height: 6px;
+    background: #2A2018; border-radius: 6px;
+  }
+
+  /* Voice modes */
+  .voice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .voice-card {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 8px; text-align: center;
+  }
+  .voice-card.active { border-color: var(--amber); background: var(--amber-dim); }
+  .voice-icon { font-size: 20px; margin-bottom: 4px; }
+  .voice-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .voice-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Brain Dump */
+  textarea, input[type="text"] {
+    width: 100%; background: var(--card-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 14px; padding: 12px; font-size: 14px; outline: none;
+    user-select: text;
+  }
+  .note-item {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 12px; margin-top: 8px;
+  }
+  .note-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+
+  /* Permissions */
+  .perm-badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+  .perm-ok { background: rgba(127,168,124,0.18); color: var(--ok); }
+  .perm-todo { background: rgba(212,133,84,0.18); color: var(--warn); }
+  .oem-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .oem-tab {
+    white-space: nowrap; padding: 7px 12px; border-radius: 999px;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px;
+  }
+  .oem-tab.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); font-weight: 600; }
+  .step-item {
+    padding: 10px 12px; background: var(--card-2); border-radius: 12px; margin-bottom: 8px;
+    font-size: 13px; line-height: 1.55; border-left: 3px solid var(--amber-soft);
+  }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 8, 6, 0.96); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 6px 12px; z-index: 50;
+  }
+  .nav-btn { text-align: center; color: var(--muted); font-size: 11px; padding: 4px 0; }
+  .nav-btn.active { color: var(--amber); font-weight: 600; }
+  .nav-ico { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Blind Night Overlay */
+  .blind-overlay {
+    position: fixed; inset: 0; background: #000000; z-index: 100;
+    display: none; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: 56px 24px 44px; text-align: center;
+  }
+  .blind-overlay.show { display: flex; }
+  .blind-clock { font-size: 54px; font-weight: 300; color: #5E3F22; letter-spacing: 2px; }
+  .blind-big-btn {
+    width: 196px; height: 196px; border-radius: 50%;
+    border: 1px solid #3A2716; background: #0D0906; color: #B87B3E;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 16px; gap: 8px;
+  }
+  .blind-big-btn:active { background: #1B120B; }
+
+  /* Alarm Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 120;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    background: #16100B; border: 1px solid #4A3420; border-radius: 22px;
+    padding: 22px 18px; width: 100%; max-width: 360px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <div class="header">
+    <div>
+      <div class="brand-title">睡前轻松时刻</div>
+      <div class="brand-sub" id="subHeader">OLED 暖光护眼 · 离线原生助眠</div>
+    </div>
+    <button class="pill-btn" onclick="openBlindMode()">极暗息屏</button>
+  </div>
+
+  <!-- PAGE 1: 仪式 -->
+  <div id="page-ritual" class="page active">
+    <div class="stage-banner">
+      <div class="between">
+        <span class="stage-tag" id="stageBadge">四阶段睡前缓冲</span>
+        <span class="muted" id="liveClock">--:--</span>
+      </div>
+      <div class="stage-main" id="stageHeadline">今晚，慢慢把大脑切换回休息模式</div>
+      <div class="muted" id="stageHint">无需打卡、没有熬夜焦虑。到点后我们会温柔地陪你一步步进入睡眠。</div>
+
+      <div class="timeline-bar">
+        <div class="tl-node active" id="tl-prep" onclick="focusStage('prep')">
+          <div class="tl-time" id="tPrepLabel">22:30</div>
+          <div>准备·洗漱</div>
+        </div>
+        <div class="tl-node" id="tl-bed" onclick="focusStage('bed')">
+          <div class="tl-time" id="tBedLabel">22:50</div>
+          <div>上床·呼吸</div>
+        </div>
+        <div class="tl-node" id="tl-sleep" onclick="focusStage('sleep')">
+          <div class="tl-time" id="tSleepLabel">23:00</div>
+          <div>助眠·淡出</div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn small ghost" onclick="snooze(15)">顺延 15 分</button>
+        <button class="btn small ghost" onclick="snooze(30)">顺延 30 分</button>
+        <button class="btn small" id="skipBtn" onclick="toggleSkipTonight()">今晚放过自己</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>每晚准点提醒设置</span>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="alarmEnabled" checked onchange="saveSchedule()" /> 开启
+        </label>
+      </div>
+      <div class="time-grid">
+        <div class="time-box">
+          <label>工作日准备时间</label>
+          <input type="time" id="weekdayTime" value="22:30" onchange="saveSchedule()" />
+        </div>
+        <div class="time-box">
+          <label>周末准备时间</label>
+          <input type="time" id="weekendTime" value="23:30" onchange="saveSchedule()" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn primary" onclick="testAlarm10s()">10 秒后测试锁屏真机提醒</button>
+      </div>
+      <div class="muted" style="margin-top:8px;">
+        点击测试后请立刻锁屏，10 秒后即可验证手机是否准点亮屏弹窗并响起轻柔提醒。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>T+0 睡前轻清单（不强求全勾）</span>
+        <span class="muted" id="checkCount">0/4</span>
+      </div>
+      <div id="checklistBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>T+20 · 4-7-8 呼吸解压（带轻震动引导）</span>
+        <span class="muted" id="breathCycle">准备就绪</span>
+      </div>
+      <div class="breath-wrap">
+        <div class="orb-outer">
+          <div class="orb-inner" id="breathOrb">开始</div>
+        </div>
+        <div class="muted" id="breathCue" style="margin-bottom:10px;text-align:center;">
+          吸气 4 秒 · 屏息 7 秒 · 慢呼 8 秒，闭眼也能跟着轻震动呼吸
+        </div>
+        <button class="btn ghost" id="breathBtn" onclick="toggleBreath()">开始 4-7-8 呼吸引导</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: 助眠 -->
+  <div id="page-sleep" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>原生息屏白噪音混音台（100% 离线）</span>
+        <span class="muted" id="audioStatusTag">未播放</span>
+      </div>
+      <div class="muted" style="margin-bottom:12px;">
+        由手机原生音频引擎实时合成，锁屏后持续稳定播放，定时结束前自动平滑淡出。
+      </div>
+
+      <div class="mix-row">
+        <div class="mix-head"><span>🌧️ 窗外细雨</span><span id="v-rain">55%</span></div>
+        <input type="range" min="0" max="100" value="55" id="s-rain" oninput="onMixChange()" />
+      </div>
+      <div class="mix-row">
+        <div class="mix-head"><span>🔥 温暖壁炉</span><span id="v-fire">30%</span></div>
+        <input type="range" min="0" max="100" value="30" id="s-fire" oninput="onMixChange()" />
+      </div>
+      <div class="mix-row">
+        <div class="mix-head"><span>🌲 夜林微风</span><span id="v-wind">0%</span></div>
+        <input type="range" min="0" max="100" value="0" id="s-wind" oninput="onMixChange()" />
+      </div>
+      <div class="mix-row">
+        <div class="mix-head"><span>🚆 深夜列车</span><span id="v-train">0%</span></div>
+        <input type="range" min="0" max="100" value="0" id="s-train" oninput="onMixChange()" />
+      </div>
+      <div class="mix-row">
+        <div class="mix-head"><span>🎵 暖调底音 (174Hz)</span><span id="v-drone">15%</span></div>
+        <input type="range" min="0" max="100" value="15" id="s-drone" oninput="onMixChange()" />
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <button class="btn primary" id="playNoiseBtn" onclick="toggleNoise()">开启息屏白噪音</button>
+        <button class="btn small ghost" onclick="stopAllAudio()">全部停止</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>科学人声助眠引导（越读越慢）</span>
+        <span class="muted" id="voiceTag">待机</span>
+      </div>
+      <div class="muted">可与上方白噪音同时叠加播放，专门打断睡前思绪反刍。</div>
+      <div class="voice-grid">
+        <div class="voice-card" id="vc-shuffle" onclick="toggleVoice('shuffle')">
+          <div class="voice-icon">🧩</div>
+          <div class="voice-name">认知洗牌</div>
+          <div class="voice-desc">随机具象名词</div>
+        </div>
+        <div class="voice-card" id="vc-story" onclick="toggleVoice('story')">
+          <div class="voice-icon">🚆</div>
+          <div class="voice-name">无聊朗读</div>
+          <div class="voice-desc">雨夜慢车游记</div>
+        </div>
+        <div class="voice-card" id="vc-pmr" onclick="toggleVoice('pmr')">
+          <div class="voice-icon">🧘</div>
+          <div class="voice-name">肌肉放松</div>
+          <div class="voice-desc">脚尖到眉心</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>平滑淡出定时</span>
+        <span class="muted" id="timerLeftLabel">30 分钟</span>
+      </div>
+      <div class="row">
+        <button class="btn small ghost" onclick="setFadeTimer(60)">1分演示</button>
+        <button class="btn small ghost" onclick="setFadeTimer(900)">15分</button>
+        <button class="btn small primary" id="t30btn" onclick="setFadeTimer(1800)">30分</button>
+        <button class="btn small ghost" onclick="setFadeTimer(2700)">45分</button>
+        <button class="btn small ghost" onclick="setFadeTimer(3600)">60分</button>
+      </div>
+      <div class="muted" style="margin-top:8px;">
+        结束前最后 3 分钟呈指数曲线逐渐降音至静音，防止声音突然截断惊醒浅睡。
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 大脑卸载寄存 -->
+  <div id="page-dump" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>大脑卸载寄存箱</span>
+        <span class="muted">明早 08:30 再看</span>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">
+        把还没忙完的事、明天的待办或心里的焦虑先写/说出来寄存，告诉大脑：“已经记好了，今晚不用再想了。”
+      </div>
+      <textarea id="dumpInput" rows="3" placeholder="例如：明天上午记得回复邮件、别忘了带工牌…"></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn ghost" onclick="startNativeVoice()">🎙️ 语音寄存</button>
+        <button class="btn primary" onclick="addDumpNote()">寄存到明早</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>已安心寄存的思绪</span>
+        <button class="btn small ghost" onclick="clearDumps()">清空</button>
+      </div>
+      <div id="dumpList"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: 权限与国产机型保活指南 -->
+  <div id="page-guide" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>真机权限状态自检</span>
+        <button class="btn small ghost" onclick="syncNative()">刷新状态</button>
+      </div>
+      <div class="muted" id="deviceInfo" style="margin-bottom:10px;">正在读取手机型号…</div>
+
+      <div class="check-item" onclick="openPerm('notif')">
+        <div class="check-left">🔔 通知与锁屏提醒</div>
+        <span class="perm-badge perm-todo" id="p-notif">去开启</span>
+      </div>
+      <div class="check-item" onclick="openPerm('alarm')">
+        <div class="check-left">⏰ 精确闹钟权限（准点触发）</div>
+        <span class="perm-badge perm-todo" id="p-alarm">去开启</span>
+      </div>
+      <div class="check-item" onclick="openPerm('battery')">
+        <div class="check-left">🔋 忽略电池优化（防止息屏停播）</div>
+        <span class="perm-badge perm-todo" id="p-battery">去开启</span>
+      </div>
+      <div class="check-item" onclick="openPerm('fullscreen')">
+        <div class="check-left">📱 锁屏全屏弹窗权限</div>
+        <span class="perm-badge perm-todo">点此直达</span>
+      </div>
+      <div class="check-item" onclick="openPerm('autostart')">
+        <div class="check-left">🚀 后台自启动管理（国产机型必设）</div>
+        <span class="perm-badge perm-todo">一键直达</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>各品牌安卓防杀后台操作指南</span></div>
+      <div class="oem-tabs">
+        <div class="oem-tab active" data-oem="xiaomi" onclick="selectOem('xiaomi')">小米 / Redmi</div>
+        <div class="oem-tab" data-oem="huawei" onclick="selectOem('huawei')">华为 / 荣耀</div>
+        <div class="oem-tab" data-oem="oppo" onclick="selectOem('oppo')">OPPO / 一加</div>
+        <div class="oem-tab" data-oem="vivo" onclick="selectOem('vivo')">vivo / iQOO</div>
+        <div class="oem-tab" data-oem="other" onclick="selectOem('other')">三星 / 原生</div>
+      </div>
+      <div id="oemSteps"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 极暗息屏盲操层 -->
+<div class="blind-overlay" id="blindOverlay">
+  <div>
+    <div class="muted" style="color:#6E4B2B;">极暗息屏伴随模式 · 屏幕已调至最低亮度</div>
+    <div class="blind-clock" id="blindClock">23:00</div>
+  </div>
+
+  <div class="blind-big-btn" onclick="quickResume15()">
+    <div style="font-size:28px;">🌙</div>
+    <div>半夜醒来 · 点此续播 15 分</div>
+    <div style="font-size:11.5px;color:#6E4B2B;">或轻轻摇晃手机即可续播</div>
+  </div>
+
+  <div style="width:100%;max-width:300px;">
+    <button class="btn ghost" style="width:100%;border-color:#2E1F12;color:#8D5E32;" onclick="closeBlindMode()">退出极暗模式</button>
+  </div>
+</div>
+
+<!-- 准点提醒弹窗 -->
+<div class="modal-bg" id="alarmModal">
+  <div class="modal-box">
+    <div style="font-size:34px;margin-bottom:8px;">🌙</div>
+    <div class="stage-main" id="modalTitle" style="font-size:19px;">今天辛苦了</div>
+    <div class="muted" id="modalDesc" style="margin:10px 0 18px;">离正式入睡还有 30 分钟，调暗灯光、去洗漱，把脑子里的事寄存到明天吧。</div>
+    <div class="row">
+      <button class="btn ghost" onclick="closeModal();snooze(15);">顺延 15 分</button>
+      <button class="btn primary" onclick="closeModal()">开始准备</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部导航 -->
+<div class="nav">
+  <div class="nav-btn active" id="nav-ritual" onclick="switchTab('ritual')"><span class="nav-ico">🕯️</span>仪式</div>
+  <div class="nav-btn" id="nav-sleep" onclick="switchTab('sleep')"><span class="nav-ico">🌧️</span>助眠</div>
+  <div class="nav-btn" id="nav-dump" onclick="switchTab('dump')"><span class="nav-ico">📝</span>寄存</div>
+  <div class="nav-btn" id="nav-guide" onclick="switchTab('guide')"><span class="nav-ico">🛡️</span>权限指南</div>
+</div>
+
+<script>
+const hasNative = typeof window.AndroidBridge !== 'undefined';
+
+const defaultChecklist = [
+  { id: 'c1', text: '调暗房间主灯，只留暖色小夜灯', done: false },
+  { id: 'c2', text: '洗漱护肤、泡脚或冲个温水澡', done: false },
+  { id: 'c3', text: '喝两口温水（不过量，免得起夜）', done: false },
+  { id: 'c4', text: '手机充上电并开启勿扰，准备上床', done: false }
+];
+
+const oemGuides = {
+  xiaomi: [
+    '<b>1. 允许后台自启动（最关键）</b>：设置 → 应用设置 → 应用管理 → 睡前轻松时刻 → 开启「自启动」。',
+    '<b>2. 关闭省电限制</b>：同页面进入「省电策略」→ 选择「无限制」。',
+    '<b>3. 开启锁屏显示与后台弹出</b>：进入「权限管理」→ 勾选「锁屏显示」和「后台弹出界面」，这样 22:30 才能准点弹出提醒。',
+    '<b>4. 多任务界面加锁</b>：上滑进入最近任务，长按本 App 卡片点击「小锁图标」，防止一键清理时被杀掉。'
+  ],
+  huawei: [
+    '<b>1. 改为手动管理后台（最关键）</b>：设置 → 应用和服务 → 应用启动管理 → 找到「睡前轻松时刻」→ 关闭「自动管理」→ 全部开启「允许自启动 / 允许关联启动 / 允许后台活动」。',
+    '<b>2. 忽略电池优化</b>：设置 → 电池 → 更多电池设置 → 开启「休眠时始终保持网络连接」；并在「应用 → 权限 → 特殊访问权限 → 电池优化」中设为「不允许优化」。',
+    '<b>3. 锁屏通知与横幅</b>：设置 → 通知和状态栏 → 睡前轻松时刻 → 开启「锁屏通知」与「横幅通知」。',
+    '<b>4. 后台卡片上锁</b>：进入多任务界面，向下轻滑本 App 卡片出现小锁标志即可。'
+  ],
+  oppo: [
+    '<b>1. 允许自启动与后台运行</b>：设置 → 应用 → 应用管理 → 睡前轻松时刻 → 耗电管理 → 开启「允许完全后台行为」与「允许应用自启动」。',
+    '<b>2. 开启悬浮窗与锁屏提醒</b>：同页面进入「通知管理」→ 开启「锁屏通知」和「横幅」。',
+    '<b>3. 锁定后台任务</b>：在最近任务中点击右上角三个点 → 选择「锁定」。'
+  ],
+  vivo: [
+    '<b>1. 允许高耗电与自启动</b>：i管家（或设置）→ 应用管理 → 权限管理 → 权限 → 自启动 → 开启「睡前轻松时刻」；并在「电池 → 后台耗电管理」中设为「允许后台高耗电」。',
+    '<b>2. 后台弹出与锁屏显示</b>：在应用权限中打开「锁屏显示」与「后台弹出界面」。',
+    '<b>3. 多任务加锁</b>：多任务界面下拉本 App 卡片并点击锁定。'
+  ],
+  other: [
+    '<b>1. 电池设为不受限制</b>：系统设置 → 应用 → 睡前轻松时刻 → 电池 → 选择「不受限制」。',
+    '<b>2. 允许闹钟与提醒</b>：系统设置 → 应用 → 特殊应用权限 → 闹钟和提醒 → 允许本应用。',
+    '<b>3. 开启通知权限</b>：确保「睡前仪式准点提醒」通道为高优先级，并允许在勿扰模式下响铃。'
+  ]
+};
+
+let checklist = JSON.parse(localStorage.getItem('sq_checklist') || 'null') || defaultChecklist;
+let dumps = JSON.parse(localStorage.getItem('sq_dumps') || '[]');
+let skipTonight = false;
+let currentTimerSec = 1800;
+let isNoiseOn = false;
+let currentVoice = '';
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'guide' || tab === 'sleep') syncNative();
+}
+
+function addMinutes(timeStr, mins) {
+  const [h, m] = timeStr.split(':').map(Number);
+  const total = (h * 60 + m + mins) % 1440;
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+}
+
+function updateTimelineLabels() {
+  const wd = document.getElementById('weekdayTime').value || '22:30';
+  document.getElementById('tPrepLabel').textContent = wd;
+  document.getElementById('tBedLabel').textContent = addMinutes(wd, 20);
+  document.getElementById('tSleepLabel').textContent = addMinutes(wd, 30);
+}
+
+function saveSchedule() {
+  const enabled = document.getElementById('alarmEnabled').checked;
+  const wd = document.getElementById('weekdayTime').value || '22:30';
+  const we = document.getElementById('weekendTime').value || '23:30';
+  localStorage.setItem('sq_sched', JSON.stringify({ enabled, wd, we }));
+  updateTimelineLabels();
+  if (hasNative) AndroidBridge.saveSchedule(enabled, wd, we);
+}
+
+function snooze(mins) {
+  if (hasNative) AndroidBridge.snooze(mins);
+  document.getElementById('stageHint').textContent = `已为你顺延 ${mins} 分钟。不着急，忙完手头的事再慢慢准备。`;
+}
+
+function toggleSkipTonight() {
+  skipTonight = !skipTonight;
+  const btn = document.getElementById('skipBtn');
+  btn.textContent = skipTonight ? '已放过今晚(点击恢复)' : '今晚放过自己';
+  btn.style.borderColor = skipTonight ? '#7FA87C' : '';
+  if (hasNative) AndroidBridge.setSkipTonight(skipTonight);
+}
+
+function testAlarm10s() {
+  if (hasNative) {
+    AndroidBridge.testRealAlarm(10, 'prep');
+  } else {
+    setTimeout(() => window.onNativeAlarmTrigger('prep'), 1500);
+  }
+}
+
+function focusStage(stage) {
+  ['prep', 'bed', 'sleep'].forEach(s => {
+    document.getElementById('tl-' + s).classList.toggle('active', s === stage);
+  });
+  const map = {
+    prep: ['阶段 1 · 准备与大脑卸载', '调暗灯光、洗漱，把明天待办先寄存起来'],
+    bed: ['阶段 2 · 上床过渡与呼吸', '放下社交软件，跟着 4-7-8 震动呼吸放松肩颈'],
+    sleep: ['阶段 3 · 深度助眠陪伴', '开启离线白噪音 + 认知洗牌，息屏后自动渐弱淡出']
+  };
+  document.getElementById('stageHeadline').textContent = map[stage][0];
+  document.getElementById('stageHint').textContent = map[stage][1];
+  if (stage === 'sleep') switchTab('sleep');
+}
+
+function renderChecklist() {
+  const box = document.getElementById('checklistBox');
+  let doneCount = 0;
+  box.innerHTML = checklist.map((item, idx) => {
+    if (item.done) doneCount++;
+    return `<div class="check-item ${item.done ? 'done' : ''}" onclick="toggleCheck(${idx})">
+      <div class="check-left">
+        <div class="check-box">${item.done ? '✓' : ''}</div>
+        <span>${item.text}</span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('checkCount').textContent = `${doneCount}/${checklist.length}`;
+}
+
+function toggleCheck(idx) {
+  checklist[idx].done = !checklist[idx].done;
+  localStorage.setItem('sq_checklist', JSON.stringify(checklist));
+  if (hasNative) AndroidBridge.haptic(35);
+  renderChecklist();
+}
+
+// 4-7-8 Breath Guide
+let breathRunning = false;
+let breathTimer = null;
+let breathStep = 0;
+let breathRounds = 0;
+
+function toggleBreath() {
+  if (breathRunning) {
+    breathRunning = false;
+    clearTimeout(breathTimer);
+    document.getElementById('breathBtn').textContent = '开始 4-7-8 呼吸引导';
+    document.getElementById('breathOrb').style.transform = 'scale(1)';
+    document.getElementById('breathOrb').textContent = '开始';
+    document.getElementById('breathCycle').textContent = '已暂停';
+    return;
+  }
+  breathRunning = true;
+  breathStep = 0;
+  breathRounds = 1;
+  document.getElementById('breathBtn').textContent = '停止呼吸引导';
+  runBreathPhase();
+}
+
+function runBreathPhase() {
+  if (!breathRunning) return;
+  const orb = document.getElementById('breathOrb');
+  const cue = document.getElementById('breathCue');
+  const cyc = document.getElementById('breathCycle');
+  cyc.textContent = `第 ${breathRounds} 轮`;
+
+  if (breathStep === 0) {
+    orb.style.transition = 'transform 4s ease-in-out';
+    orb.style.transform = 'scale(1.55)';
+    orb.textContent = '吸气 4s';
+    cue.textContent = '用鼻子缓慢、轻柔地吸气…';
+    if (hasNative) AndroidBridge.haptic(60);
+    breathStep = 1;
+    breathTimer = setTimeout(runBreathPhase, 4000);
+  } else if (breathStep === 1) {
+    orb.style.transition = 'transform 0.6s ease';
+    orb.textContent = '屏息 7s';
+    cue.textContent = '轻轻屏住呼吸，让肩颈自然下沉…';
+    if (hasNative) AndroidBridge.haptic(35);
+    breathStep = 2;
+    breathTimer = setTimeout(runBreathPhase, 7000);
+  } else {
+    orb.style.transition = 'transform 8s ease-in-out';
+    orb.style.transform = 'scale(0.88)';
+    orb.textContent = '呼气 8s';
+    cue.textContent = '微微嘟嘴，把今天所有压力缓缓吐出…';
+    if (hasNative) AndroidBridge.haptic(90);
+    breathStep = 0;
+    breathRounds += 1;
+    breathTimer = setTimeout(runBreathPhase, 8000);
+  }
+}
+
+// Audio & Mixer
+function getMix() {
+  return {
+    rain: Number(document.getElementById('s-rain').value) / 100,
+    fire: Number(document.getElementById('s-fire').value) / 100,
+    wind: Number(document.getElementById('s-wind').value) / 100,
+    train: Number(document.getElementById('s-train').value) / 100,
+    drone: Number(document.getElementById('s-drone').value) / 100
+  };
+}
+
+function onMixChange() {
+  ['rain', 'fire', 'wind', 'train', 'drone'].forEach(k => {
+    document.getElementById('v-' + k).textContent = document.getElementById('s-' + k).value + '%';
+  });
+  const m = getMix();
+  if (hasNative && isNoiseOn) {
+    AndroidBridge.updateMix(m.rain, m.fire, m.wind, m.train, m.drone);
+  }
+}
+
+function toggleNoise() {
+  const m = getMix();
+  if (!isNoiseOn) {
+    isNoiseOn = true;
+    if (hasNative) AndroidBridge.startNoise(m.rain, m.fire, m.wind, m.train, m.drone, Math.max(1, Math.round(currentTimerSec / 60)));
+  } else {
+    isNoiseOn = false;
+    if (hasNative) AndroidBridge.stopAllAudio();
+    currentVoice = '';
+  }
+  renderAudioUI();
+}
+
+function toggleVoice(mode) {
+  if (currentVoice === mode) {
+    currentVoice = '';
+    if (hasNative) AndroidBridge.stopVoiceGuide();
+  } else {
+    currentVoice = mode;
+    if (hasNative) AndroidBridge.startVoiceGuide(mode);
+  }
+  renderAudioUI();
+}
+
+function setFadeTimer(sec) {
+  currentTimerSec = sec;
+  document.getElementById('timerLeftLabel').textContent = sec === 60 ? '1 分钟淡出演示' : `${Math.round(sec / 60)} 分钟`;
+  if (hasNative) AndroidBridge.setFadeTimerSeconds(sec);
+}
+
+function stopAllAudio() {
+  isNoiseOn = false;
+  currentVoice = '';
+  if (hasNative) AndroidBridge.stopAllAudio();
+  renderAudioUI();
+}
+
+function renderAudioUI() {
+  document.getElementById('playNoiseBtn').textContent = isNoiseOn ? '暂停息屏白噪音' : '开启息屏白噪音';
+  document.getElementById('audioStatusTag').textContent = isNoiseOn ? '息屏后台播放中' : '未播放';
+  ['shuffle', 'story', 'pmr'].forEach(k => {
+    document.getElementById('vc-' + k).classList.toggle('active', currentVoice === k);
+  });
+  const vNames = { shuffle: '认知洗牌播放中', story: '无聊朗读播放中', pmr: '肌肉放松播放中' };
+  document.getElementById('voiceTag').textContent = vNames[currentVoice] || '待机';
+}
+
+// Brain Dump
+function startNativeVoice() {
+  if (hasNative) AndroidBridge.startVoiceInput();
+}
+
+window.onNativeVoiceResult = function(text) {
+  const el = document.getElementById('dumpInput');
+  el.value = el.value ? (el.value + ' ' + text) : text;
+};
+
+function addDumpNote() {
+  const el = document.getElementById('dumpInput');
+  const txt = el.value.trim();
+  if (!txt) return;
+  const now = new Date();
+  const timeLabel = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  dumps.unshift({ text: txt, time: timeLabel });
+  localStorage.setItem('sq_dumps', JSON.stringify(dumps));
+  el.value = '';
+  if (hasNative) {
+    AndroidBridge.setMorningReminder(true);
+    AndroidBridge.haptic(40);
+  }
+  renderDumps();
+}
+
+function clearDumps() {
+  dumps = [];
+  localStorage.setItem('sq_dumps', '[]');
+  if (hasNative) AndroidBridge.setMorningReminder(false);
+  renderDumps();
+}
+
+function renderDumps() {
+  const box = document.getElementById('dumpList');
+  if (!dumps.length) {
+    box.innerHTML = '<div class="muted" style="text-align:center;padding:12px 0;">今晚大脑很轻盈，暂无寄存事项</div>';
+    return;
+  }
+  box.innerHTML = dumps.map(d => `<div class="note-item">
+    <div style="font-size:14px;line-height:1.5;">${d.text.replace(/</g, '&lt;')}</div>
+    <div class="note-meta"><span>寄存于 ${d.time}</span><span>已安全留到明早 08:30</span></div>
+  </div>`).join('');
+}
+
+// Blind Mode
+function openBlindMode() {
+  document.getElementById('blindOverlay').classList.add('show');
+  if (hasNative) {
+    AndroidBridge.setDimScreen(true);
+    AndroidBridge.setShakeResume(true);
+  }
+}
+
+function closeBlindMode() {
+  document.getElementById('blindOverlay').classList.remove('show');
+  if (hasNative) {
+    AndroidBridge.setDimScreen(false);
+    AndroidBridge.setShakeResume(false);
+  }
+}
+
+function quickResume15() {
+  isNoiseOn = true;
+  if (hasNative) AndroidBridge.quickResume15Min();
+  renderAudioUI();
+}
+
+// Permissions & OEM Guide
+function openPerm(type) {
+  if (hasNative) AndroidBridge.openPermission(type);
+}
+
+function selectOem(oem) {
+  document.querySelectorAll('.oem-tab').forEach(t => t.classList.toggle('active', t.dataset.oem === oem));
+  const steps = oemGuides[oem] || oemGuides.other;
+  document.getElementById('oemSteps').innerHTML = steps.map(s => `<div class="step-item">${s}</div>`).join('');
+}
+
+function syncNative() {
+  if (!hasNative) return;
+  try {
+    const state = JSON.parse(AndroidBridge.getAudioStateJson());
+    window.onNativeStateSync(state);
+  } catch (e) {}
+}
+
+window.onNativeStateSync = function(s) {
+  if (!s) return;
+  document.getElementById('deviceInfo').textContent = '当前设备：' + (s.device || 'Android');
+  setPermBadge('p-notif', s.notif);
+  setPermBadge('p-alarm', s.exactAlarm);
+  setPermBadge('p-battery', s.battery);
+  if (s.brand) selectOem(s.brand);
+  isNoiseOn = !!s.noisePlaying;
+  currentVoice = s.voicePlaying ? (s.voiceMode || '') : '';
+  if (s.remainingSec > 0) {
+    const m = Math.max(1, Math.ceil(s.remainingSec / 60));
+    document.getElementById('timerLeftLabel').textContent = `剩余约 ${m} 分钟`;
+  }
+  renderAudioUI();
+};
+
+function setPermBadge(id, ok) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = ok ? '已开启 ✓' : '去开启';
+  el.className = 'perm-badge ' + (ok ? 'perm-ok' : 'perm-todo');
+}
+
+window.onNativeAlarmTrigger = function(stage) {
+  const titles = {
+    prep: ['今天辛苦了 · 睡前准备时刻', '离正式入睡还有 30 分钟，调暗灯光、去洗漱，把脑子里的事寄存到明天吧。'],
+    bed: ['准备上床 · 进入屏幕隔离', '放下白天的节奏，躺下跟着 4-7-8 呼吸引导放松肩颈。'],
+    sleep: ['开启深度助眠 · 晚安', '已为你准备好白噪音与认知洗牌，息屏后也会安静陪伴。'],
+    morning: ['早安 · 昨晚寄存的便签', '昨晚安心放下的待办都保存在寄存箱里，现在可以查看了。']
+  };
+  const info = titles[stage] || titles.prep;
+  document.getElementById('modalTitle').textContent = info[0];
+  document.getElementById('modalDesc').textContent = info[1];
+  document.getElementById('alarmModal').classList.add('show');
+  if (stage === 'sleep') switchTab('sleep');
+  if (stage === 'morning') switchTab('dump');
+};
+
+function closeModal() {
+  document.getElementById('alarmModal').classList.remove('show');
+}
+
+function tickClock() {
+  const d = new Date();
+  const str = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  document.getElementById('liveClock').textContent = str;
+  document.getElementById('blindClock').textContent = str;
+}
+
+// Init
+(function init() {
+  const saved = JSON.parse(localStorage.getItem('sq_sched') || 'null');
+  if (saved) {
+    document.getElementById('alarmEnabled').checked = saved.enabled;
+    document.getElementById('weekdayTime').value = saved.wd || '22:30';
+    document.getElementById('weekendTime').value = saved.we || '23:30';
+  }
+  updateTimelineLabels();
+  renderChecklist();
+  renderDumps();
+  selectOem('xiaomi');
+  tickClock();
+  setInterval(tickClock, 15000);
+  setInterval(syncNative, 10000);
+  syncNative();
+})();
+</script>
+</body>
+</html>
